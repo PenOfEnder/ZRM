@@ -1,0 +1,54 @@
+/* ==========================================================================
+   ZRM (Zenith Rating Manager) — Official Brand & UI Design Tokens
+   Compatibles con CSS Custom Properties y Tailwind CSS v4 (@theme)
+   ========================================================================== */
+
+:root {
+  /* --- Paleta Primaria Corporativa --- */
+  --zrm-navy-950: #0B1F3A;       /* ZRM Midnight Navy (Dark canvas & executive headers) */
+  --zrm-blue-700: #144C8E;       /* ZRM Institutional Blue (Primary brand anchor) */
+  --zrm-blue-600: #2A72B8;       /* ZRM Medium Accent Blue (Hover / secondary states) */
+  --zrm-teal-600: #0F828C;       /* Zenith Teal (Signature ascending accent) */
+  --zrm-cyan-400: #1AB2BF;       /* Apex Cyan (High-contrast accent on dark surfaces) */
+
+  /* --- Neutros Arquitectónicos --- */
+  --zrm-ink-900: #1E293B;        /* Slate Ink (Primary text) */
+  --zrm-ink-800: #26303E;        /* Technical Ink (Headings on light) */
+  --zrm-steel-500: #64748B;      /* Muted Steel (Captions & metadata) */
+  --zrm-mist-200: #D6E2F0;       /* Hairline Mist (1px structural borders) */
+  --zrm-ice-50: #F4F7FB;         /* Ice Surface (Elevated subtle cards & table stripes) */
+  --zrm-paper: #FFFFFF;          /* Pure Paper */
+
+  /* --- Semántica Académica (Kárdex & Sábana Digital) --- */
+  --zrm-success-600: #1C8056;    /* Accredited Emerald */
+  --zrm-success-bg: #ECFDF5;
+  --zrm-warn-600: #C27812;       /* Risk Amber */
+  --zrm-warn-bg: #FFFBEB;
+  --zrm-danger-600: #B91C1C;     /* Alert Crimson */
+  --zrm-danger-bg: #FEF2F2;
+
+  /* --- Tipografía --- */
+  --zrm-font-sans: 'Libre Franklin', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --zrm-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* --- Geometría y Elevación --- */
+  --zrm-radius-sm: 4px;
+  --zrm-radius-md: 8px;
+  --zrm-radius-lg: 12px;
+  --zrm-border-hairline: 1px solid var(--zrm-mist-200);
+}
+
+/* Tailwind CSS v4 @theme block (descomentar en app.css de SvelteKit/Vite)
+@theme {
+  --color-zrm-navy: #0B1F3A;
+  --color-zrm-blue: #144C8E;
+  --color-zrm-teal: #0F828C;
+  --color-zrm-cyan: #1AB2BF;
+  --color-zrm-ink: #1E293B;
+  --color-zrm-steel: #64748B;
+  --color-zrm-mist: #D6E2F0;
+  --color-zrm-ice: #F4F7FB;
+  --font-sans: 'Libre Franklin', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+*/

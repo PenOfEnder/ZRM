@@ -1,0 +1,13 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción y Contexto del Proyecto Integrador}{1}{section.1}%
+\contentsline {section}{\numberline {2}Breve Explicación del Modelo Entidad--Relación}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Dominio 1: Identidad, Especialización 1:1, Sedes y Sesiones}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Dominio 2: Núcleo Académico, Ponderaciones y Doble Verificación}{2}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Dominio 3: Portal Institucional (CMS) y Prospección Pública (\texttt {inquiries})}{3}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Dominio 4: Auditoría Transaccional y Forense}{3}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Asociación del Modelo ER con la Aplicación UX/UI}{5}{section.3}%
+\contentsline {section}{\numberline {4}Normalización y Esquema Relacional Formal}{5}{section.4}%
+\contentsline {section}{\numberline {5}Aportaciones de Otros Cursos al Proyecto Integrador}{7}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Detalle Técnico de la Función Matemática de Semaforización y Cálculo}{7}{subsection.5.1}%
+\contentsline {section}{\numberline {6}Consultas SQL de Explotación sobre el Modelo}{8}{section.6}%
+\contentsline {section}{\numberline {7}Conclusiones}{9}{section.7}%

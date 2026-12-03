@@ -1,0 +1,514 @@
+% ============================================================================
+% Reporte de Praxis — Proyecto Integrador (Bases de Datos + Diseño UX)
+% Universidad Autónoma de Tlaxcala — FCBiT — Lic. Ingeniería en Computación
+% ============================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[
+  a4paper,
+  top=2.3cm,
+  bottom=2.3cm,
+  left=2.1cm,
+  right=2.1cm,
+  headheight=24pt,
+  headsep=14pt,
+  footskip=24pt
+]{geometry}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb}
+\usepackage{mathpazo}
+\usepackage[scaled=0.90]{helvet}
+\usepackage[scaled=0.88]{inconsolata}
+\usepackage[protrusion=true,expansion=true]{microtype}
+
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{csquotes}
+\usepackage[table,xcdraw,dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{listings}
+\usepackage{pdflscape}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, fit, backgrounds, calc, babel}
+
+% --- Paleta ZRM & UATx ---
+\definecolor{midnightnavy}{RGB}{11, 31, 58}       % #0B1F3A
+\definecolor{primaryblue}{RGB}{20, 76, 142}       % #144C8E
+\definecolor{secondaryblue}{RGB}{42, 114, 184}
+\definecolor{accentteal}{RGB}{15, 130, 140}       % #0F828C
+\definecolor{slateink}{RGB}{38, 48, 62}
+\definecolor{mutedgray}{RGB}{105, 116, 130}
+\definecolor{softbg}{RGB}{244, 247, 251}          % #F4F7FB
+\definecolor{tablerow}{RGB}{246, 249, 253}
+\definecolor{borderlight}{RGB}{214, 226, 240}     % #D6E2F0
+\definecolor{successgreen}{RGB}{28, 128, 86}      % #1C8056
+\definecolor{warnamber}{RGB}{194, 120, 18}        % #C27812
+\definecolor{dangerred}{RGB}{185, 28, 28}         % #B91C1C
+
+% --- Listas y Captions ---
+\setlist[itemize,1]{label=\textcolor{primaryblue}{\textbullet}, leftmargin=1.4em, itemsep=2.5pt, topsep=3pt}
+\setlist[enumerate,1]{label=\textcolor{primaryblue}{\textbf{\arabic*.}}, leftmargin=1.6em, itemsep=2.5pt, topsep=3pt}
+\captionsetup{font={small,sf}, labelfont={bf,color=primaryblue}, textfont={color=slateink}, justification=centering, skip=6pt}
+
+% --- Títulos ---
+\titleformat{\section}
+  {\Large\sffamily\bfseries\color{primaryblue}}
+  {\thesection}{0.8em}{}
+  [\vspace{2pt}{\color{primaryblue!35}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\sffamily\bfseries\color{secondaryblue}}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\sffamily\bfseries\color{slateink}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% --- Encabezados y pies ---
+\fancypagestyle{main}{
+  \fancyhf{}
+  \fancyhead[L]{\footnotesize\sffamily\textcolor{mutedgray}{Reporte de Praxis \textbar\ Proyecto Integrador}}
+  \fancyhead[C]{\footnotesize\sffamily\bfseries\textcolor{primaryblue}{Universidad Autónoma de Tlaxcala}}
+  \fancyhead[R]{\footnotesize\sffamily\textcolor{mutedgray}{Otoño 2026}}
+  \fancyfoot[L]{\footnotesize\sffamily\textcolor{mutedgray}{Zenith Rating Manager (ZRM) --- Modelo ER y BD}}
+  \fancyfoot[R]{\footnotesize\sffamily\bfseries\textcolor{primaryblue}{Página \thepage\ de \pageref{LastPage}}}
+  \renewcommand{\headrulewidth}{0.7pt}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{primaryblue!75}\leaders\hrule height \headrulewidth\hfill}}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{borderlight}\leaders\hrule height \footrulewidth\hfill}}
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\thead}[1]{\textbf{\sffamily\footnotesize\textcolor{white}{#1}}}
+
+\newtcolorbox{highlightbox}[2][primaryblue]{
+  enhanced, breakable, colback=softbg, colframe=#1, coltitle=white,
+  fonttitle=\sffamily\bfseries\small, title={#2}, boxrule=0.8pt, leftrule=3.5pt,
+  arc=3pt, top=7pt, bottom=7pt, left=10pt, right=10pt, before skip=8pt, after skip=8pt
+}
+
+% --- Estilo SQL ---
+\lstdefinelanguage{PostgreSQL}{
+  keywords={SELECT, FROM, WHERE, JOIN, INNER, LEFT, ON, GROUP, BY, ORDER, DESC, ASC, AS, CASE, WHEN, THEN, ELSE, END, SUM, COUNT, ROUND, COALESCE, FILTER, AND, OR, NOT, NULL, TRUE, FALSE, CREATE, TABLE, CHECK, REFERENCES, PRIMARY, KEY, UNIQUE, CONSTRAINT, IN, IS},
+  sensitive=false,
+  comment=[l]{--}
+}
+\lstset{
+  language=PostgreSQL,
+  basicstyle=\ttfamily\footnotesize\color{slateink},
+  keywordstyle=\bfseries\color{primaryblue},
+  commentstyle=\itshape\color{mutedgray},
+  stringstyle=\color{accentteal},
+  backgroundcolor=\color{softbg},
+  frame=single,
+  rulecolor=\color{borderlight},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+\renewcommand{\lstlistingname}{Consulta SQL}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true, linkcolor=primaryblue, citecolor=secondaryblue, urlcolor=accentteal,
+  bookmarksopen=true, bookmarksnumbered=true,
+  pdftitle={Reporte de Praxis - Proyecto Integrador: Modelo ER y BD de Zenith Rating Manager (ZRM)},
+  pdfauthor={Brayan Herrera Aguirre; Mariano Jerónimo Bautista; Said Gómez Moreno},
+  pdfsubject={Proyecto Integrador de Bases de Datos y Praxis Profesional - Modelo Entidad-Relación asociado a la aplicación UX ZRM}
+}
+\usepackage[spanish,noabbrev]{cleveref}
+\crefname{table}{Tabla}{Tablas}
+\Crefname{table}{Tabla}{Tablas}
+\crefname{figure}{Figura}{Figuras}
+\Crefname{figure}{Figura}{Figuras}
+\crefname{section}{Sección}{Secciones}
+\Crefname{section}{Sección}{Secciones}
+
+\begin{document}
+
+% ============================================================================
+% PORTADA
+% ============================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[midnightnavy] (current page.north west) rectangle ([yshift=-0.55cm]current page.north east);
+  \fill[accentteal] ([yshift=-0.55cm]current page.north west) rectangle ([yshift=-0.72cm]current page.north east);
+  \fill[primaryblue] (current page.south west) rectangle ([yshift=0.45cm]current page.south east);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.05cm}
+
+{\Huge\sffamily\bfseries\color{primaryblue} Universidad Autónoma de Tlaxcala\par}
+\vspace{0.14cm}
+{\Large\sffamily\bfseries\color{secondaryblue} Facultad de Ciencias Básicas, Ingeniería y Tecnología\par}
+\vspace{0.1cm}
+{\normalsize\sffamily\color{mutedgray} Licenciatura en Ingeniería en Computación \textbar\ Plan 2023 \textbar\ 3er Semestre\par}
+
+\vspace{0.35cm}
+\includegraphics[width=0.17\textwidth]{img/logo-uatx.png}
+
+\vspace{0.35cm}
+{\color{primaryblue}\rule{\textwidth}{1.4pt}}
+\vspace{0.22cm}
+
+{\large\sffamily\bfseries\color{accentteal} REPORTE DE PRAXIS --- PROYECTO INTEGRADOR\par}
+\vspace{0.15cm}
+{\huge\sffamily\bfseries\color{slateink} Propuesta de Modelo Entidad--Relación y Base de Datos Relacional Segura para la Aplicación UX\par}
+\vspace{0.15cm}
+{\LARGE\sffamily\bfseries\color{primaryblue} Zenith Rating Manager (ZRM)\par}
+\vspace{0.1cm}
+{\normalsize\sffamily\itshape\color{mutedgray} Asociación entre el Diseño de Experiencia de Usuario (UX/UI) y la Arquitectura de Persistencia en PostgreSQL 17\par}
+
+\vspace{0.22cm}
+{\color{primaryblue}\rule{\textwidth}{1.4pt}}
+
+\vspace{0.35cm}
+
+\begin{tcolorbox}[
+  colback=softbg, colframe=borderlight, arc=3pt, boxrule=0.7pt,
+  width=0.78\textwidth, top=7pt, bottom=7pt, halign=center
+]
+  {\large\sffamily\bfseries\color{primaryblue} Integrantes del Equipo (Praxis Profesional):\par}
+  \vspace{0.18cm}
+  {\normalsize\bfseries Brayan Herrera Aguirre}\\[0.08cm]
+  {\normalsize\bfseries Mariano Jerónimo Bautista}\\[0.08cm]
+  {\normalsize\bfseries Said Gómez Moreno}
+\end{tcolorbox}
+
+\vspace{0.28cm}
+
+\begin{tcolorbox}[
+  colback=white, colframe=borderlight, arc=3pt, boxrule=0.6pt,
+  width=0.78\textwidth, top=5pt, bottom=5pt, halign=center
+]
+  {\small\sffamily\color{slateink} \textbf{Unidad de Aprendizaje Eje:} Bases de Datos (Dr. Alberto Portilla Flores) \& Praxis Profesional\par}
+  \vspace{0.08cm}
+  {\small\sffamily\color{slateink} \textbf{Institución Caso de Estudio:} English Informatics Institute (Apizaco y Puebla)\par}
+\end{tcolorbox}
+
+\vfill
+
+{\large\sffamily\bfseries\color{primaryblue} Apizaco, Tlaxcala \textbar\ Otoño 2026\par}
+\vspace*{0.3cm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ============================================================================
+% CUERPO DEL DOCUMENTO
+% ============================================================================
+\pagestyle{main}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\tableofcontents
+\vspace{0.6cm}
+\hrule
+\vspace{0.4cm}
+
+% ----------------------------------------------------------------------------
+\section{Introducción y Contexto del Proyecto Integrador}
+% ----------------------------------------------------------------------------
+
+El presente reporte de Praxis documenta el \textbf{Proyecto Integrador} desarrollado en equipo para la materia de \textbf{Bases de Datos} en articulación con \textbf{Praxis Profesional} y las asignaturas concurrentes del tercer semestre. El objetivo central del proyecto consiste en proponer, formalizar e implementar el \textbf{Modelo Entidad--Relación ($\text{ER} = \langle CE, CR \rangle$)} y su correspondiente esquema relacional normalizado para la aplicación diseñada durante el curso de \textbf{Diseño de Experiencia de Usuario (UX)} del semestre anterior: \textbf{Zenith Rating Manager (ZRM)}.
+
+\textbf{Zenith Rating Manager (ZRM)} es una plataforma web integral con enfoque \textit{Mobile-First} concebida para la institución educativa \textbf{English Informatics Institute} (con sedes operativas en Apizaco, Tlaxcala y Puebla, Puebla). Su propósito en el plano UX/UI es resolver las fricciones operativas del registro manual de calificaciones mediante:
+\begin{enumerate}
+  \item Un \textbf{Portal Público Institucional} sin fricción de inicio de sesión para consultar programas académicos, noticias y enviar solicitudes de admisión o contacto.
+  \item Un \textbf{Portal Estudiantil} con consulta de \textbf{Kárdex en tiempo real} y semaforización visual instantánea desde dispositivos móviles.
+  \item Una \textbf{Sábana Digital Docente} con ponderaciones dinámicas configurables, validación estricta en $[0.00, 10.00]$ y flujo de \textbf{doble verificación} antes de impactar actas oficiales.
+  \item Un \textbf{Panel de Control Escolar y Auditoría} para administrar sedes, usuarios, periodos escolares, comunicados institucionales y trazabilidad forense de cambios.
+\end{enumerate}
+
+De acuerdo con los lineamientos de Praxis, el trabajo se ejecutó de manera colaborativa en el equipo conformado por \textbf{Brayan Herrera Aguirre}, \textbf{Mariano Jerónimo Bautista} y \textbf{Said Gómez Moreno}, integrando además las aportaciones solicitadas en otros cursos del plan de estudios.
+
+% ----------------------------------------------------------------------------
+\section{Breve Explicación del Modelo Entidad--Relación}
+% ----------------------------------------------------------------------------
+
+Para soportar de forma íntegra, segura y escalable todos los flujos de interacción definidos en la aplicación UX de ZRM, se diseñó un modelo relacional implementado en \textbf{PostgreSQL 17} mediante \textbf{Drizzle ORM}, integrado por \textbf{21 tablas} (las \textbf{18 entidades nucleares de la Especificación de Requerimientos de Software [ERS]} más \textbf{3 tablas operativas de soporte}: \texttt{programs}, \texttt{grade\_corrections} e \texttt{inquiries}) y \textbf{8 tipos enumerados (\texttt{ENUM})} nativos.
+
+El modelo completo (ilustrado en formato horizontal en la \cref{fig:er_zrm}) se estructura en \textbf{cuatro dominios funcionales} claramente delimitados:
+
+\subsection{Dominio 1: Identidad, Especialización 1:1, Sedes y Sesiones}
+\begin{itemize}
+  \item \textbf{\texttt{roles} y \texttt{campuses}:} Catálogos independientes para los perfiles del sistema (\texttt{admin}, \texttt{teacher}, \texttt{student}) y los planteles operativos (Apizaco y Puebla).
+  \item \textbf{\texttt{users} y especialización 1:1 (\texttt{students}, \texttt{teachers}, \texttt{administrators}):} La tabla \texttt{users} centraliza las credenciales de acceso, el rol global y los datos personales comunes. Para evitar columnas nulas dispersas o duplicación de identidades, cada perfil especializado comparte exactamente la misma llave primaria (\texttt{user\_id} PK/FK hacia \texttt{users.id} con \texttt{ON DELETE CASCADE}), aislando atributos específicos como matrícula y datos de tutor (\texttt{students}), número de empleado y especialidad (\texttt{teachers}) o cargo institucional (\texttt{administrators}).
+  \item \textbf{\texttt{sessions}:} Resguarda sesiones revocables en tiempo real mediante tokens aleatorios almacenados únicamente como resumen criptográfico (\texttt{token\_hash}), registrando dirección IP de origen (\texttt{INET}), bandera de vigencia (\texttt{active}) y expiración.
+\end{itemize}
+
+\subsection{Dominio 2: Núcleo Académico, Ponderaciones y Doble Verificación}
+\begin{itemize}
+  \item \textbf{\texttt{programs}, \texttt{courses} y \texttt{academic\_periods}:} Estructuran la oferta educativa (Inglés e Informática) y los ciclos escolares con restricciones temporales (\texttt{ends\_on >= starts\_on}) y umbrales configurables de acreditación (\texttt{pass\_score} $= 6.00$ y \texttt{green\_threshold} $= 8.00$ por defecto).
+  \item \textbf{\texttt{groups} y \texttt{enrollments}:} Instancian la asignación de una materia, docente, periodo y sede con control de cupo máximo (\texttt{CHECK (max\_capacity > 0)}). La tabla \texttt{enrollments} materializa la relación M:N entre estudiantes y grupos, garantizando unicidad por estudiante y grupo.
+  \item \textbf{\texttt{evaluation\_items}, \texttt{grades} y \texttt{grade\_corrections}:} Desacoplan los rubros evaluativos configurables por grupo (validando $\sum \text{weight} \le 100\%$) de las calificaciones individuales. Cada registro en \texttt{grades} distingue entre \texttt{draft\_score} (borrador de trabajo docente) y \texttt{published\_score} (acta oficial confirmada tras doble verificación), ambos acotados a $[0.00, 10.00]$. Una vez publicado un ciclo, cualquier ajuste exige una solicitud formal en \texttt{grade\_corrections} sujeta a aprobación o rechazo administrativo.
+\end{itemize}
+
+\subsection{Dominio 3: Portal Institucional (CMS) y Prospección Pública (\texttt{inquiries})}
+\begin{itemize}
+  \item \textbf{\texttt{categories}, \texttt{posts}, \texttt{post\_categories} y \texttt{post\_likes}:} Soportan la difusión de noticias y eventos con flujo de publicación (\texttt{draft | published | archived}), conteo de vistas (\texttt{view\_count}), clasificación múltiple M:N y reacciones únicas por usuario mediante llave primaria compuesta \texttt{(post\_id, user\_id)}.
+  \item \textbf{Justificación de la entidad aislada \texttt{inquiries}:} A diferencia de las tablas internas, \texttt{inquiries} aparece sin llaves foráneas en el diagrama porque funciona como el \textbf{buzón de prospección y contacto público} para visitantes externos e interesados en admisiones que \textbf{todavía no poseen una cuenta en \texttt{users}}. Exigir una relación obligatoria hacia \texttt{users} bloquearía el formulario público de informes.
+\end{itemize}
+
+\subsection{Dominio 4: Auditoría Transaccional y Forense}
+\begin{itemize}
+  \item \textbf{\texttt{audit\_logs}:} Registra cada operación crítica (\texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE}) ejecutada sobre usuarios, grupos, actas de calificaciones o correcciones, almacenando el actor responsable, la entidad afectada, la dirección IP (\texttt{INET}) y dos instantáneas inmutables en formato \texttt{JSONB} (\texttt{before} y \texttt{after}) para trazabilidad absoluta.
+\end{itemize}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.96\linewidth,height=0.82\textheight,keepaspectratio]{img/database-diagram.png}
+  \caption{Diagrama Entidad--Relación completo de \textit{Zenith Rating Manager} (21 tablas normalizadas en PostgreSQL 17).}
+  \label{fig:er_zrm}
+\end{figure}
+\end{landscape}
+
+% ----------------------------------------------------------------------------
+\section{Asociación del Modelo ER con la Aplicación UX/UI}
+% ----------------------------------------------------------------------------
+
+En sintonía con el proyecto de \textbf{Diseño de Experiencia de Usuario}, cada pantalla, tarjeta de historia de usuario y recorrido bajo la \textbf{regla de los tres clics} se vincula de forma directa con las entidades de la base de datos. La \cref{fig:ux_bd_map} y la \cref{tab:ux_bd_mapping} sintetizan dicha correspondencia arquitectónica.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  ux/.style={rectangle, draw=primaryblue, fill=softbg, rounded corners=3pt, text width=4.4cm, align=left, inner sep=6pt, line width=0.8pt},
+  db/.style={rectangle, draw=accentteal, fill=white, rounded corners=3pt, text width=5.6cm, align=left, inner sep=6pt, line width=0.8pt},
+  arr/.style={-{Stealth[length=5pt]}, draw=primaryblue, line width=0.9pt}
+]
+  \node[ux] (u1) at (0, 4.5) {\textbf{Portal Público y Admisiones}\\Landing page, simulador de Kárdex, noticias y formulario de contacto.};
+  \node[db] (d1) at (7.8, 4.5) {\textbf{Dominio CMS y Prospección}\\ \texttt{posts}, \texttt{categories}, \texttt{post\_categories}, \texttt{programs}, \texttt{inquiries} (sin autenticación previa).};
+
+  \node[ux] (u2) at (0, 2.5) {\textbf{Acceso RBAC y Sesiones}\\Inicio de sesión único y enrutamiento automático según rol.};
+  \node[db] (d2) at (7.8, 2.5) {\textbf{Dominio Identidad 1:1}\\ \texttt{users}, \texttt{roles}, \texttt{sessions} (token SHA-256 + IP), \texttt{students}, \texttt{teachers}, \texttt{administrators}.};
+
+  \node[ux] (u3) at (0, 0.5) {\textbf{Kárdex Móvil (Estudiante)}\\Avance porcentual, promedio parcial/final y semáforo en tiempo real.};
+  \node[db] (d3) at (7.8, 0.5) {\textbf{Consulta Reactiva Agregada}\\ \texttt{enrollments} $\bowtie$ \texttt{groups} $\bowtie$ \texttt{courses} $\bowtie$ \texttt{evaluation\_items} $\bowtie$ \texttt{grades}.};
+
+  \node[ux] (u4) at (0, -1.6) {\textbf{Sábana Digital (Docente)}\\Captura matricial en vivo y modal de doble verificación por lote.};
+  \node[db] (d4) at (7.8, -1.6) {\textbf{Transacción ACID y Rectificación}\\ \texttt{grades} (\texttt{draft\_score} $\to$ \texttt{published\_score}), \texttt{grade\_corrections}, \texttt{audit\_logs}.};
+
+  \draw[arr] (u1) -- node[above, font=\tiny\color{mutedgray}]{GET / POST público} (d1);
+  \draw[arr] (u2) -- node[above, font=\tiny\color{mutedgray}]{Argon2id + Cookie} (d2);
+  \draw[arr] (u3) -- node[above, font=\tiny\color{mutedgray}]{GET /api/v1/kardex} (d3);
+  \draw[arr] (u4) -- node[above, font=\tiny\color{mutedgray}]{TX + Doble Confirm.} (d4);
+\end{tikzpicture}
+}
+\caption{Mapeo directo entre los flujos UX/UI de ZRM y los módulos del Modelo Entidad--Relación.}
+\label{fig:ux_bd_map}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\rowcolors{2}{tablerow}{white}
+\renewcommand{\arraystretch}{1.22}
+\scriptsize
+\begin{tabularx}{\textwidth}{L{3.0cm} L{3.6cm} Y}
+\toprule
+\rowcolor{primaryblue}
+\thead{Vista UX / Historia} & \thead{Entidades BD Implicadas} & \thead{Reglas de Negocio e Integridad en la Interacción} \\
+\midrule
+Inicio, Simulador y Contacto público & \texttt{programs}, \texttt{posts}, \texttt{categories}, \texttt{inquiries} & Lectura pública sin token; envío de dudas en \texttt{inquiries} con límite de tasa (\textit{rate-limit}) para prevenir abuso. \\
+Login y Cambio de Rol & \texttt{users}, \texttt{roles}, \texttt{sessions}, perfiles 1:1 & Verificación Argon2id; creación de sesión revocable con IP en \texttt{sessions} y resolución automática de sede/perfil. \\
+Kárdex Móvil (\texttt{HUE-01}) & \texttt{enrollments}, \texttt{groups}, \texttt{courses}, \texttt{evaluation\_items}, \texttt{grades} & Cálculo al vuelo del porcentaje evaluado, promedio ponderado y semáforo (\texttt{OK}/\texttt{AL}/\texttt{RP}/\texttt{PD}) sin columnas redundantes. \\
+Noticias e Interacción (\texttt{HUE-02}) & \texttt{posts}, \texttt{categories}, \texttt{post\_categories}, \texttt{post\_likes} & Filtrado por categoría M:N e incremento atómico de \texttt{view\_count}; PK compuesta impide \textit{likes} duplicados. \\
+Sábana Digital (\texttt{HUD-01}) & \texttt{evaluation\_items}, \texttt{grades}, \texttt{grade\_corrections} & Validación $[0,10]$ en cliente/API/DB; guardado de borrador (\texttt{draft\_score}) y publicación confirmada en doble paso (\texttt{published\_score}). \\
+Administración y Auditoría (\texttt{HUA-01}) & \texttt{campuses}, \texttt{academic\_periods}, \texttt{audit\_logs} & Control de cupo (\texttt{409 Conflict}), cierre de periodos y registro automático \texttt{before}/\texttt{after} en \texttt{JSONB}. \\
+\bottomrule
+\end{tabularx}
+\caption{Correspondencia entre vistas UX/UI de Zenith Rating Manager y el esquema de PostgreSQL.}
+\label{tab:ux_bd_mapping}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Normalización y Esquema Relacional Formal}
+% ----------------------------------------------------------------------------
+
+Desde la perspectiva de la teoría de diseño relacional, el esquema de ZRM alcanza estructuralmente la \textbf{Tercera Forma Normal (3FN)} —cumpliendo \textbf{Forma Normal de Boyce-Codd (BCNF)} en sus entidades transaccionales— bajo un enfoque pragmático híbrido en campos de auditoría y plantillas:
+
+\begin{highlightbox}{Análisis de Formas Normales (1FN, 2FN, 3FN y BCNF)}
+\begin{itemize}
+  \item \textbf{Primera Forma Normal (1FN):} Todas las relaciones poseen llave primaria unívoca y atributos escalares atómicos sin grupos repetitivos. Los rubros de evaluación se descomponen formalmente en filas atómicas dentro de \texttt{evaluation\_items}.
+  \item \textbf{Segunda Forma Normal (2FN):} Las únicas tablas con clave primaria compuesta (\texttt{post\_categories} y \texttt{post\_likes}) no presentan dependencias parciales: en \texttt{post\_likes}, \texttt{created\_at} depende funcionalmente del par completo \texttt{(post\_id, user\_id)}. El resto posee llave primaria simple (\texttt{id} o \texttt{user\_id}).
+  \item \textbf{Tercera Forma Normal (3FN) y BCNF:} No existen dependencias transitivas entre atributos no clave. Los datos de identidad residen exclusivamente en \texttt{users}; las sedes, periodos y programas se referencian mediante llaves foráneas; y no se almacenan valores calculados redundantes (como \texttt{promedio\_final} o \texttt{aprobado}) que provoquen anomalías de actualización. Asimismo, todo determinante funcional no trivial en las tablas maestras constituye una superclave (PK o clave candidata con índice \texttt{UNIQUE}).
+  \item \textbf{Uso controlado de \texttt{JSONB}:} Se emplea exclusivamente como plantilla de configuración inicial (\texttt{grading\_items} en \texttt{courses}/\texttt{groups}, sincronizada con \texttt{evaluation\_items}) y como instantánea forense inmutable (\texttt{before}/\texttt{after} en \texttt{audit\_logs}).
+\end{itemize}
+\end{highlightbox}
+
+A continuación se presenta la especificación relacional resumida de las relaciones principales (subrayando llaves primarias y marcando con \texttt{FK} las llaves foráneas):
+\begin{itemize}\footnotesize
+  \item \texttt{roles(\underline{id}, code \textsuperscript{UK}, name \textsuperscript{UK}, description)}
+  \item \texttt{campuses(\underline{id}, name, city, address)}
+  \item \texttt{users(\underline{id}, role\_id \textsuperscript{FK}, name, first\_name, last\_name, second\_last\_name, email \textsuperscript{UK,CHK}, password\_hash, phone, role, active, last\_login\_at, created\_at, updated\_at)}
+  \item \texttt{students(\underline{user\_id} \textsuperscript{FK}, enrollment\_number \textsuperscript{UK}, campus\_id \textsuperscript{FK}, birth\_date, enrollment\_date, academic\_status, guardian\_name, guardian\_phone)}
+  \item \texttt{teachers(\underline{user\_id} \textsuperscript{FK}, employee\_number \textsuperscript{UK}, campus\_id \textsuperscript{FK}, specialty, hire\_date)}
+  \item \texttt{administrators(\underline{user\_id} \textsuperscript{FK}, title, campus\_id \textsuperscript{FK})}
+  \item \texttt{sessions(\underline{id}, user\_id \textsuperscript{FK}, token\_hash \textsuperscript{UK}, source\_ip, active, expires\_at, created\_at)}
+  \item \texttt{programs(\underline{id}, name, description, active)} \quad;\quad \texttt{academic\_periods(\underline{id}, name \textsuperscript{UK}, starts\_on, ends\_on \textsuperscript{CHK}, active, status, closed\_at)}
+  \item \texttt{courses(\underline{id}, program\_id \textsuperscript{FK}, code \textsuperscript{UK}, name, level, grading\_items, pass\_score, green\_threshold, created\_by \textsuperscript{FK})}
+  \item \texttt{groups(\underline{id}, course\_id \textsuperscript{FK}, campus\_id \textsuperscript{FK}, teacher\_id \textsuperscript{FK}, period\_id \textsuperscript{FK}, name, term, max\_capacity \textsuperscript{CHK}, grading\_items, pass\_score, green\_threshold, status)}
+  \item \texttt{enrollments(\underline{id}, group\_id \textsuperscript{FK}, student\_id \textsuperscript{FK}, status, enrolled\_at)} \quad (\texttt{UNIQUE(group\_id, student\_id)})
+  \item \texttt{evaluation\_items(\underline{id}, group\_id \textsuperscript{FK}, key, name, weight \textsuperscript{CHK}, sort\_order)} \quad (\texttt{UNIQUE(group\_id, key)})
+  \item \texttt{grades(\underline{id}, enrollment\_id \textsuperscript{FK}, evaluation\_item\_id \textsuperscript{FK}, item\_key, draft\_score \textsuperscript{CHK}, published\_score \textsuperscript{CHK}, notes, updated\_by \textsuperscript{FK})}
+  \item \texttt{grade\_corrections(\underline{id}, group\_id \textsuperscript{FK}, enrollment\_id \textsuperscript{FK}, item\_key, previous\_score, proposed\_score, reason, status, requested\_by \textsuperscript{FK}, reviewed\_by \textsuperscript{FK})}
+  \item \texttt{audit\_logs(\underline{id}, actor\_id \textsuperscript{FK}, action, action\_type, entity\_type, entity\_id, before, after, source\_ip, created\_at)}
+  \item \texttt{categories(\underline{id}, name, slug \textsuperscript{UK}, description)} \quad;\quad \texttt{posts(\underline{id}, title, slug \textsuperscript{UK}, body\_html, status, published, view\_count, author\_id \textsuperscript{FK})}
+  \item \texttt{post\_categories(\underline{post\_id, category\_id} \textsuperscript{FK})} \quad;\quad \texttt{post\_likes(\underline{post\_id, user\_id} \textsuperscript{FK}, created\_at)} \quad;\quad \texttt{inquiries(\underline{id}, name, email, message, kind, created\_at)}
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Aportaciones de Otros Cursos al Proyecto Integrador}
+% ----------------------------------------------------------------------------
+
+Para cumplir con el carácter integrador de Praxis, el diseño de la base de datos y su implementación funcional en ZRM incorporan de manera explícita los requerimientos y fundamentos solicitados en las distintas unidades de aprendizaje del programa académico:
+
+\begin{table}[htbp]
+\centering
+\rowcolors{2}{tablerow}{white}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{L{3.5cm} L{4.2cm} Y}
+\toprule
+\rowcolor{primaryblue}
+\thead{Curso / Asignatura} & \thead{Concepto o Solicitud Aplicada} & \thead{Materialización Concreta en ZRM y su BD} \\
+\midrule
+\textbf{Bases de Datos} \newline (Dr. Alberto Portilla) &
+Modelo ER $\langle CE, CR \rangle$, 3FN/BCNF, SQL y Praxis de \textit{BD Seguras con Encriptación y Protección de Datos}. &
+Esquema ACID de 21 tablas con \texttt{CHECK}, \texttt{UNIQUE} y \texttt{FK}; contraseñas cifradas con \textbf{Argon2id}; \texttt{token\_hash} SHA-256 en \texttt{sessions}; bitácora \texttt{audit\_logs} (\texttt{JSONB} + \texttt{INET}) y resguardo conforme a la LFPDPPP. \\
+\textbf{Diseño de Experiencia de Usuario (UX/UI)} &
+Historias de usuario, regla de tres clics, jerarquía visual y diseño \textit{Mobile-First} (proyecto del semestre anterior). &
+Separación del flujo público (\texttt{posts}, \texttt{inquiries}) respecto a los portales RBAC; simulador interactivo público; sábana digital con doble confirmación y Kárdex móvil con semáforo cromático (\texttt{OK}/\texttt{AL}/\texttt{RP}). \\
+\textbf{Software de Sistemas} &
+Análisis léxico-sintáctico de entradas, contratos formales de tipos y seguridad en la capa de aplicación. &
+Validación mediante expresión regular en PostgreSQL (\texttt{users\_email\_format\_chk}), esquemas estrictos con \textbf{Zod 4} en Fastify 5, tipado estático extremo a extremo en \textbf{TypeScript} (\texttt{strict: true}) y consultas parametrizadas vía Drizzle ORM anti-SQLi. \\
+\textbf{Matemáticas Aplicadas} \newline (Álgebra Lineal / Cálculo) &
+Combinaciones lineales ponderadas, normalización de dominio y funciones definidas por tramos. &
+Motor de evaluación (\texttt{grading.ts}) que valida $\sum w_i \le 100\%$, calcula promedio parcial $\bar{x}_p = \frac{\sum w_i c_i}{\sum w_i}$ y final $\bar{x}_f = \sum \frac{w_i}{100} c_i$, y aplica la función escalonada del semáforo con umbrales parametrizados. \\
+\bottomrule
+\end{tabularx}
+\caption{Matriz de aportaciones multidisciplinarias integradas en el Proyecto de Praxis ZRM.}
+\label{tab:aportaciones}
+\end{table}
+
+\subsection{Detalle Técnico de la Función Matemática de Semaforización y Cálculo}
+Siguiendo el principio de no redundancia (3FN), la base de datos almacena únicamente las calificaciones atómicas $s_i \in [0, 10]$ en \texttt{grades} y los pesos $w_i \in (0, 100]$ en \texttt{evaluation\_items}. Sea $E \subseteq \{1,\dots,n\}$ el subconjunto de rubros ya capturados para una inscripción:
+\[
+  P_{\text{eval}} = \sum_{i \in E} w_i, \qquad
+  \bar{x}_{\text{parcial}} = \frac{\sum_{i \in E} w_i s_i}{\sum_{i \in E} w_i}, \qquad
+  \bar{x}_{\text{final}} = \sum_{i=1}^{n} \frac{w_i}{100}\, s_i \quad (\text{si } |E|=n).
+\]
+A partir del promedio efectivo $x$, el semáforo normativo $S(x)$ mapea dinámicamente usando los umbrales configurables por curso o grupo ($\theta_{\text{aprob}} = \text{pass\_score}$, por defecto $6.00$; $\theta_{\text{verde}} = \text{green\_threshold}$, por defecto $8.00$):
+\[
+  S(x) =
+  \begin{cases}
+    \text{PD (Pendiente)} & \text{si } E = \emptyset, \\
+    \text{OK (Acreditado — Verde)} & \text{si } x \ge \theta_{\text{verde}}, \\
+    \text{AL (En riesgo — Ámbar)} & \text{si } \theta_{\text{aprob}} \le x < \theta_{\text{verde}}, \\
+    \text{RP (No acreditado — Rojo)} & \text{si } x < \theta_{\text{aprob}}.
+  \end{cases}
+\]
+
+% ----------------------------------------------------------------------------
+\section{Consultas SQL de Explotación sobre el Modelo}
+% ----------------------------------------------------------------------------
+
+Para evidenciar la explotabilidad directa del esquema relacional propuesto en PostgreSQL, se presentan tres consultas representativas asociadas a los casos de uso reales de ZRM:
+
+\begin{lstlisting}[caption={Consulta de Kárdex ponderado por estudiante con cálculo de avance y semáforo.}]
+SELECT
+  c.code AS clave_materia,
+  c.name AS materia,
+  g.name AS grupo,
+  COALESCE(SUM(ei.weight) FILTER (WHERE gr.published_score IS NOT NULL), 0) AS pct_evaluado,
+  ROUND(
+    SUM(gr.published_score * ei.weight)
+      / NULLIF(SUM(ei.weight) FILTER (WHERE gr.published_score IS NOT NULL), 0),
+    2
+  ) AS promedio_parcial,
+  CASE
+    WHEN COUNT(gr.published_score) = 0 THEN 'PD'
+    WHEN SUM(gr.published_score * ei.weight) / NULLIF(SUM(ei.weight) FILTER (WHERE gr.published_score IS NOT NULL), 0) >= g.green_threshold THEN 'OK'
+    WHEN SUM(gr.published_score * ei.weight) / NULLIF(SUM(ei.weight) FILTER (WHERE gr.published_score IS NOT NULL), 0) >= g.pass_score THEN 'AL'
+    ELSE 'RP'
+  END AS semaforo
+FROM enrollments e
+JOIN groups g ON g.id = e.group_id
+JOIN courses c ON c.id = g.course_id
+JOIN evaluation_items ei ON ei.group_id = g.id
+LEFT JOIN grades gr ON gr.enrollment_id = e.id AND gr.item_key = ei.key
+WHERE e.student_id = $1 AND e.status = 'active'
+GROUP BY c.code, c.name, g.name, g.pass_score, g.green_threshold;
+\end{lstlisting}
+
+\clearpage
+\begin{lstlisting}[caption={Control de cupo disponible por grupo y sede (prevención de sobreinscripción HTTP 409).}]
+SELECT
+  g.id AS group_id,
+  g.name AS grupo,
+  cp.name AS sede,
+  g.max_capacity AS cupo_maximo,
+  COUNT(e.id) FILTER (WHERE e.status = 'active') AS inscritos_activos,
+  (g.max_capacity - COUNT(e.id) FILTER (WHERE e.status = 'active')) AS lugares_disponibles
+FROM groups g
+LEFT JOIN campuses cp ON cp.id = g.campus_id
+LEFT JOIN enrollments e ON e.group_id = g.id
+GROUP BY g.id, g.name, cp.name, g.max_capacity
+ORDER BY g.name ASC;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Auditoría forense de modificaciones en calificaciones con snapshot JSONB e IP de origen.}]
+SELECT
+  al.created_at AS fecha_evento,
+  u.email AS actor,
+  al.action_type AS operacion,
+  al.source_ip AS ip_origen,
+  al.before->>'publishedScore' AS valor_anterior,
+  al.after->>'publishedScore' AS valor_nuevo
+FROM audit_logs al
+LEFT JOIN users u ON u.id = al.actor_id
+WHERE al.entity_type IN ('grade', 'grade_correction')
+ORDER BY al.created_at DESC
+LIMIT 25;
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+\section{Conclusiones}
+% ----------------------------------------------------------------------------
+
+La propuesta del Modelo Entidad--Relación y su implementación efectiva en PostgreSQL 17 consolidan el puente entre el diseño centrado en el usuario (UX/UI) desarrollado en el semestre previo y la ingeniería de datos formales exigida en el curso de \textbf{Bases de Datos} y \textbf{Praxis Profesional}:
+
+\begin{enumerate}
+  \item \textbf{Coherencia UX--Datos:} Cada interacción de \textbf{Zenith Rating Manager} —desde una solicitud anónima en \texttt{inquiries} hasta la confirmación en doble paso de la sábana digital docente y la lectura móvil del Kárdex— cuenta con un respaldo relacional preciso, sin fricción ni datos huérfanos.
+  \item \textbf{Rigor de Normalización e Integridad:} El esquema cumple con \textbf{3FN y BCNF}, emplea especialización 1:1 para evitar redundancia de roles, garantiza consistencia matemática mediante restricciones \texttt{CHECK}/\texttt{UNIQUE}/\texttt{FK} y delega los cálculos de promedio y semaforización a evaluaciones determinísticas sin duplicar estado derivado.
+  \item \textbf{Seguridad y Trabajo Multidisciplinario:} La integración de cifrado \textbf{Argon2id}, tokens de sesión revocables, validación léxica con \textbf{Zod}, cálculo ponderado algebraico y auditoría inmutable en \texttt{JSONB} da cumplimiento integral a las aportaciones de los cursos del semestre y a la Praxis de bases de datos seguras.
+\end{enumerate}
+
+\end{document}

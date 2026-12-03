@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+allowBuilds:
+  argon2: true
+  esbuild: true
+overrides:
+  exceljs>uuid: 11.1.1

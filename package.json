@@ -1,0 +1,18 @@
+{
+  "name": "zenith-rating-manager",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "concurrently -k \"pnpm --filter @zrm/api dev\" \"pnpm --filter @zrm/web dev\"",
+    "build": "pnpm --filter @zrm/api build && pnpm --filter @zrm/web build",
+    "check": "pnpm --filter @zrm/api check && pnpm --filter @zrm/web check",
+    "test": "pnpm --filter @zrm/api test",
+    "test:workflow": "pnpm --filter @zrm/api test:workflow",
+    "db:generate": "pnpm --filter @zrm/api db:generate",
+    "db:migrate": "pnpm --filter @zrm/api db:migrate",
+    "db:seed": "pnpm --filter @zrm/api db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

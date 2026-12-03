@@ -1,0 +1,12 @@
+{
+  "name": "Zenith Rating Manager (ZRM)",
+  "short_name": "ZRM",
+  "description": "Precisión académica en tiempo real · English Informatics Institute",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F7FB",
+  "theme_color": "#0B1F3A",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
